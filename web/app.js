@@ -81,7 +81,7 @@ function renderCampus() {
     return `<article class="card" data-id="${esc(it.id)}"><div class="row"><span class="tag">${esc(it.type)}</span>${S.isAdmin && !it.automatic ? `<button class="link danger" data-del="${esc(it.id)}">Delete</button>` : ""}</div>
       <h3>${esc(it.title)}</h3>${o ? `${it.whenText ? `<div>🕒 ${esc(it.whenText)}</div>` : ""}${it.place ? `<div>📍 ${esc(it.place)}</div>` : ""}
       ${it.details ? `<p class="muted pre">${esc(it.details)}</p>` : ""}${it.type === "Exam" ? `<p class="accent small">${esc(EXAM_JOKES[it.id.length % EXAM_JOKES.length])}</p>` : ""}
-      <div class="row" style="justify-content:flex-start">${reg ? link(reg, it.automatic ? it.sourceName + " · Source" : "Register") : ""}${it.full ? `<button class="btn alt" data-full="${esc(it.id)}">&gt;&gt; Details</button>` : ""}</div>` : '<p class="muted small" style="margin:0">Tap for venue &amp; timings</p>'}</article>`;
+      <div class="row" style="justify-content:flex-start">${reg ? link(reg, it.linkLabel || "Register") : ""}${it.full ? `<button class="btn alt" data-full="${esc(it.id)}">&gt;&gt; Details</button>` : ""}</div>` : '<p class="muted small" style="margin:0">Tap for venue &amp; timings</p>'}</article>`;
   };
   const draw = () => {
     const l = items.filter((i) => (filter === "All" || i.type === filter || (filter === "Upcoming" && i.automatic)) && (!term || (i.title + " " + i.place).toLowerCase().includes(term)));
@@ -126,7 +126,8 @@ async function loadAutomaticEvents(signal) {
       ...event,
       automatic: true,
       whenText: [eventDate.formatRange(start, end), event.timeText].filter(Boolean).join(" · "),
-      link: event.sourceUrl,
+      link: event.registrationUrl || event.eventUrl || event.sourceUrl,
+      linkLabel: event.registrationUrl ? "Register" : event.eventUrl ? "View event" : event.sourceName + " · Source",
     };
   });
 }

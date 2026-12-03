@@ -11,8 +11,8 @@ from datetime import date, datetime, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.parse import unquote, urljoin, urlparse
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 from zoneinfo import ZoneInfo
 
 
@@ -58,14 +58,23 @@ class ListingText(HTMLParser):
         super().__init__()
         self.parts = []
         self.hidden = []
+        self.links = []
+        self.anchor = None
 
     def handle_starttag(self, tag, attrs):
         if tag in self.excluded:
             self.hidden.append(tag)
+        if not self.hidden and tag == "a":
+            attributes = dict(attrs)
+            self.anchor = (attributes.get("href") or "", [attributes.get("aria-label") or ""])
         if not self.hidden and tag in self.breaks:
             self.parts.append("\n")
 
     def handle_endtag(self, tag):
+        if tag == "a" and self.anchor:
+            href, words = self.anchor
+            self.links.append((href, plain(" ".join(words))))
+            self.anchor = None
         if self.hidden and self.hidden[-1] == tag:
             self.hidden.pop()
         if not self.hidden and tag in self.breaks:
@@ -78,6 +87,8 @@ class ListingText(HTMLParser):
     def handle_data(self, data):
         if not self.hidden:
             self.parts.append(data)
+            if self.anchor:
+                self.anchor[1].append(data)
 
 
 def plain(value):
@@ -89,14 +100,17 @@ def title_key(title):
 
 
 def get_listing(source):
-    url = source["url"]
+    return read_page(source["url"], urlopen, 25)
+
+
+def read_page(url, open_url, timeout):
     if urlparse(url).scheme != "https":
         raise ValueError("Source URLs must use HTTPS.")
     request = Request(url, headers={
         "User-Agent": "CampusPulse/1.0 (daily public event listing reader)",
         "Accept": "text/html",
     })
-    with urlopen(request, timeout=25) as response:
+    with open_url(request, timeout=timeout) as response:
         if response.headers.get_content_type() not in {"text/html", "application/xhtml+xml"}:
             raise ValueError("Expected a public HTML listing.")
         page = response.read(4_000_001)
@@ -108,7 +122,113 @@ def get_listing(source):
     listing = "\n".join(filter(None, map(plain, " ".join(parser.parts).splitlines())))[:65_000]
     if len(listing) < 80:
         raise ValueError("Listing returned too little readable text.")
-    return listing
+    return listing, [(urljoin(url, href), label) for href, label in parser.links if href]
+
+
+def https_link(url):
+    if not url.startswith("https://") or re.search(r"[\\\s\x00-\x1f]", url):
+        return False
+    try:
+        parsed = urlparse(url)
+        return bool(parsed.hostname and "." in parsed.hostname and not parsed.username
+                    and not parsed.password and parsed.port in {None, 443})
+    except ValueError:
+        return False
+
+
+def event_page(url, source_url):
+    if not https_link(url):
+        return False
+    parsed = urlparse(url)
+    host = parsed.hostname.removeprefix("www.")
+    source_host = urlparse(source_url).hostname.removeprefix("www.")
+    path = parsed.path.strip("/")
+    if source_host == "devfolio.co":
+        return host.endswith(".devfolio.co") and host.count(".") == 2
+    if host != source_host:
+        return False
+    if host == "knowafest.com":
+        return path.startswith("event/") and path.count("/") == 1
+    if host == "gdg.community.dev":
+        return path.startswith("events/details/") and path.count("/") == 2
+    return bool(path and path != urlparse(source_url).path.strip("/") and not parsed.fragment)
+
+
+def event_page_url(event, source_url, links):
+    title = title_key(event["title"])
+    tokens = re.findall(r"[^\W_]+", event["title"].casefold())
+    candidates = {}
+    for href, label in links:
+        if not event_page(href, source_url):
+            continue
+        href = urlparse(href)._replace(fragment="").geturl()
+        name = title_key(label)
+        parsed = urlparse(href)
+        slug = parsed.path.strip("/").split("/")[-1] or parsed.hostname.split(".")[0]
+        slug_tokens = set(re.findall(r"[^\W_]+", unquote(slug).casefold()))
+        shared = sum(token in slug_tokens for token in tokens)
+        if title in {name, title_key(unquote(slug))}:
+            score = 100
+        elif len(tokens) >= 2 and tokens[0] in slug_tokens and tokens[1] in slug_tokens and shared * 2 >= len(tokens):
+            score = shared
+        else:
+            continue
+        candidates[href] = max(score, candidates.get(href, 0))
+    if not candidates:
+        return ""
+    best = max(candidates.values())
+    matches = [url for url, score in candidates.items() if score == best]
+    return matches[0] if len(matches) == 1 else ""
+
+
+def registration_url(details_url, links):
+    matches = {}
+    for href, label in links:
+        if not https_link(href) or href.split("#")[0] == details_url:
+            continue
+        path = urlparse(href).path.casefold().rstrip("/")
+        label = label.casefold()
+        if re.search(r"/(?:login|sign-?in|sign-?up|report|register-account)(?:/|$)", path):
+            continue
+        if re.search(r"\b(?:register on (?:the )?organi[sz]er(?:['’]s)? site|official registration (?:link|form))\b", label):
+            matches[href] = 2
+        elif label.strip(" ↗→") == "register" or re.match(
+            r"^(?:register now|register here|register for|apply now|rsvp|book tickets|get tickets)\b", label
+        ) and not re.search(r"\b(?:interest|an account|an organi[sz]er|to list)\b", label):
+            matches.setdefault(href, 1)
+    if not matches:
+        return ""
+    best = max(matches.values())
+    links = [href for href, score in matches.items() if score == best]
+    return links[0] if len(links) == 1 else ""
+
+
+class EventRedirects(HTTPRedirectHandler):
+    def __init__(self, source_url):
+        self.source_url = source_url
+
+    def redirect_request(self, request, fp, code, message, headers, newurl):
+        if not event_page(newurl, self.source_url):
+            raise ValueError("Event page redirected away from the source.")
+        return super().redirect_request(request, fp, code, message, headers, newurl)
+
+
+def attach_event_links(event, source_url, links, previous):
+    details_url = event_page_url(event, source_url, links)
+    if not details_url and event_page(previous.get("eventUrl", ""), source_url):
+        details_url = previous["eventUrl"]
+    if not details_url:
+        return
+    event["eventUrl"] = details_url
+    try:
+        opener = build_opener(EventRedirects(source_url))
+        _, detail_links = read_page(details_url, opener.open, 10)
+        signup = registration_url(details_url, detail_links)
+        if signup:
+            event["registrationUrl"] = signup
+    except (OSError, ValueError):
+        # The event's own page is still useful if its registration link is unavailable.
+        return
 
 
 def extract_events(source, listing, today, api_key, model):
@@ -202,17 +322,25 @@ def valid_events(rows, source, listing, today):
 def refresh(today, api_key, model):
     sources = json.loads(SOURCES.read_text(encoding="utf-8"))
     previous = json.loads(FEED.read_text(encoding="utf-8"))["events"]
+    previous_by_source = {(event["id"], event["sourceUrl"]): event for event in previous}
     merged = {}
     succeeded = 0
     with ThreadPoolExecutor(max_workers=5) as pool:
         listings = [pool.submit(get_listing, source) for source in sources]
         for source, listing_task in zip(sources, listings):
             try:
-                listing = listing_task.result()
+                listing, links = listing_task.result()
                 rows = extract_events(source, listing, today, api_key, model)
                 events = valid_events(rows, source, listing, today)
                 if rows and not events:
                     raise ValueError("None of the extracted listings passed validation.")
+                link_tasks = [
+                    pool.submit(attach_event_links, event, source["url"], links,
+                                previous_by_source.get((event["id"], source["url"]), {}))
+                    for event in events
+                ]
+                for task in link_tasks:
+                    task.result()
                 succeeded += 1
                 print(f"{source['name']}: {len(events)} upcoming events")
             except (OSError, ValueError, KeyError, TypeError, URLError) as error:

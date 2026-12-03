@@ -10,7 +10,8 @@
       "details": "An offline Internet of Things workshop hosted by Vellore Institute of Technology in Chennai.",
       "id": "auto-78d9dda24536add1f22ca89f",
       "sourceName": "KnowAFest Chennai",
-      "sourceUrl": "https://www.knowafest.com/cities/chennai"
+      "sourceUrl": "https://www.knowafest.com/cities/chennai",
+      "eventUrl": "https://www.knowafest.com/event/hands-on-workshop-on-iot-based-monitoring-control-and-automation"
     },
     {
       "title": "6 DAYS FDP",
@@ -22,7 +23,9 @@
       "details": "A six-day faculty development program hosted at S. A. Engineering College in Chennai.",
       "id": "auto-5780a7c9f2162b738df3100a",
       "sourceName": "KnowAFest Chennai",
-      "sourceUrl": "https://www.knowafest.com/cities/chennai"
+      "sourceUrl": "https://www.knowafest.com/cities/chennai",
+      "eventUrl": "https://www.knowafest.com/event/futuretech-2026-ai-robotics-cybersecurity-iot-and-industry-50-emerging-technologies-for-next-generation-engineering",
+      "registrationUrl": "https://docs.google.com/forms/d/e/1FAIpQLScpvcilnvjX1kCX8l8o536dbPyBtvXfSiXi8yHtjvLZvpQuHA/viewform"
     },
     {
       "title": "FDP on Generative AI & Agentic Systems: From Foundation Models to Domain-Specific Engineering Applications (GENACT 2026)",
@@ -34,7 +37,9 @@
       "details": "A faculty development program on generative AI and agentic systems at SSN College of Engineering.",
       "id": "auto-801c3704f3891c1576fd0a2f",
       "sourceName": "KnowAFest Chennai",
-      "sourceUrl": "https://www.knowafest.com/cities/chennai"
+      "sourceUrl": "https://www.knowafest.com/cities/chennai",
+      "eventUrl": "https://www.knowafest.com/event/fdp-on-generative-ai-agentic-systems-from-foundation-models-to-domain-specific-engineering-applications-genact-2026",
+      "registrationUrl": "https://forms.gle/SYeh9wZz2981AnBg9"
     },
     {
       "title": "PROTOTHON 2K26",
@@ -46,7 +51,8 @@
       "details": "A technical event held at Hindustan Institute of Technology and Science in Chennai.",
       "id": "auto-f7ee8aa09e1b6de76caf17be",
       "sourceName": "KnowAFest Chennai",
-      "sourceUrl": "https://www.knowafest.com/cities/chennai"
+      "sourceUrl": "https://www.knowafest.com/cities/chennai",
+      "eventUrl": "https://www.knowafest.com/event/protothon-2k26"
     },
     {
       "title": "Cybersecurity 360°: From Threat Intelligence to Digital Resilience 2026",
@@ -58,7 +64,9 @@
       "details": "An offline cybersecurity workshop at Madras Institute of Technology with free entry.",
       "id": "auto-b01b6ade1ab157561144018d",
       "sourceName": "KnowAFest Chennai",
-      "sourceUrl": "https://www.knowafest.com/cities/chennai"
+      "sourceUrl": "https://www.knowafest.com/cities/chennai",
+      "eventUrl": "https://www.knowafest.com/event/cybersecurity-360-from-threat-intelligence-to-digital-resilience",
+      "registrationUrl": "https://forms.gle/cyGFuauHZXvhPqGf9"
     },
     {
       "title": "3-Days Hands-On Masterclass on Autonomous Mobile Robots – Explore, Learn & Build 2026",
@@ -70,7 +78,9 @@
       "details": "An online hands-on masterclass focusing on autonomous mobile robots.",
       "id": "auto-3869f269c97dfc3952c18bef",
       "sourceName": "KnowAFest Chennai",
-      "sourceUrl": "https://www.knowafest.com/cities/chennai"
+      "sourceUrl": "https://www.knowafest.com/cities/chennai",
+      "eventUrl": "https://www.knowafest.com/event/3-day-hands-on-masterclass-on-autonomous-mobile-robots-explore-learn-build-hepelancer",
+      "registrationUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdH2p9tVYp3TJtWFOySomqJ9M57O5KOQp4ry6bhoERxGUhBxg/viewform"
     },
     {
       "title": "Ms Excel Workshop 2026",
@@ -82,7 +92,9 @@
       "details": "An offline MS Excel workshop hosted by Eva Stalin Business School.",
       "id": "auto-463e2f1a407f6d0fd723c69c",
       "sourceName": "KnowAFest Chennai",
-      "sourceUrl": "https://www.knowafest.com/cities/chennai"
+      "sourceUrl": "https://www.knowafest.com/cities/chennai",
+      "eventUrl": "https://www.knowafest.com/event/ms-excel-workshop",
+      "registrationUrl": "https://forms.gle/Rg6SdJm2sKPyNa5C7"
     },
     {
       "title": "Five days online Program Advanced Antenna Design, Analysis and Optimization Using CST Studio Suite 2026",
@@ -94,7 +106,9 @@
       "details": "A five-day online technical program hosted by Loyola ICAM College of Engineering and Technology.",
       "id": "auto-88babdc279f0bca8a0741d11",
       "sourceName": "KnowAFest Chennai",
-      "sourceUrl": "https://www.knowafest.com/cities/chennai"
+      "sourceUrl": "https://www.knowafest.com/cities/chennai",
+      "eventUrl": "https://www.knowafest.com/event/five-days-online-program-advanced-antenna-design-analysis-and-optimization-using-cst-studio-suite",
+      "registrationUrl": "https://forms.gle/udPG4BXFCbzVF6i9A"
     },
     {
       "title": "HackZ'26",
@@ -106,7 +120,9 @@
       "details": "An online hackathon organized by College of Engineering Guindy Anna University.",
       "id": "auto-5395969562e9c65849321280",
       "sourceName": "KnowAFest Chennai",
-      "sourceUrl": "https://www.knowafest.com/cities/chennai"
+      "sourceUrl": "https://www.knowafest.com/cities/chennai",
+      "eventUrl": "https://www.knowafest.com/event/hackz26-chennai",
+      "registrationUrl": "https://unstop.com/hackathons/hackz26-computer-science-and-engineering-association-csea-ceg-anna-university-1776729?lb=useRBrnr"
     },
     {
       "title": "CODE-AI 7 AI Hackathon",
@@ -118,7 +134,9 @@
       "details": "An artificial intelligence hackathon held in Chennai.",
       "id": "auto-d8400eecf941f5a9b98c0911",
       "sourceName": "KnowAFest Chennai",
-      "sourceUrl": "https://www.knowafest.com/cities/chennai"
+      "sourceUrl": "https://www.knowafest.com/cities/chennai",
+      "eventUrl": "https://www.knowafest.com/event/code-ai-7-tamil-nadu-state-level-ai-hackathon-2026",
+      "registrationUrl": "https://tagmango.com/web/lite/store/6afeebbcebb745ba93f47286"
     },
     {
       "title": "One Day National Level FDP & Workshop on Multi-Agent AI Systems on Autonomous AI Intelligent Agents in Real World Applications & Research 2027",
@@ -130,7 +148,9 @@
       "details": "A national-level faculty development program and workshop on multi-agent AI systems.",
       "id": "auto-8f3ab6bf24271a8031ac756b",
       "sourceName": "KnowAFest Chennai",
-      "sourceUrl": "https://www.knowafest.com/cities/chennai"
+      "sourceUrl": "https://www.knowafest.com/cities/chennai",
+      "eventUrl": "https://www.knowafest.com/event/one-day-national-level-fdp-workshop-on-multi-agent-ai-systems-on-building-autonomous-intelligent-agents-in-real-world-applications-research",
+      "registrationUrl": "https://forms.gle/zY6AXJxPXVTCrf647"
     },
     {
       "title": "International Conference on Multidisciplinary Sciences and Technologies ICMST 2027",
@@ -142,7 +162,9 @@
       "details": "An online international conference on multidisciplinary sciences and technologies hosted by Lunar Publications.",
       "id": "auto-8579c0af504dea71fcb7192c",
       "sourceName": "KnowAFest Chennai",
-      "sourceUrl": "https://www.knowafest.com/cities/chennai"
+      "sourceUrl": "https://www.knowafest.com/cities/chennai",
+      "eventUrl": "https://www.knowafest.com/event/international-conference-on-multidisciplinary-sciences-and-technologies",
+      "registrationUrl": "https://forms.gle/6PCNsLjBs9EA7HHV6"
     }
   ]
 }
