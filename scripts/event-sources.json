@@ -1,0 +1,27 @@
+[
+  {
+    "name": "SIMATS Engineering",
+    "url": "https://simatsengineering.com/eventssimats",
+    "scope": "Public SIMATS School of Engineering campus events, club activities, hackathons, workshops and major scheduled notices. Exclude recap stories and publications."
+  },
+  {
+    "name": "KnowAFest Chennai",
+    "url": "https://www.knowafest.com/cities/chennai",
+    "scope": "Student-facing Chennai college festivals, symposiums, hackathons and workshops from upcoming listings. Exclude archive entries."
+  },
+  {
+    "name": "Devfolio",
+    "url": "https://devfolio.co/explore",
+    "scope": "Upcoming hackathons and coding competitions open to students. In-person events must explicitly be in Chennai or nearby Tamil Nadu. Include online events open to India or worldwide."
+  },
+  {
+    "name": "GDG Chennai",
+    "url": "https://gdg.community.dev/gdg-chennai/",
+    "scope": "Upcoming Chennai technical workshops, conferences and major developer community events appropriate for students. Exclude past events."
+  },
+  {
+    "name": "GDG Cloud Chennai",
+    "url": "https://gdg.community.dev/gdg-cloud-chennai/",
+    "scope": "Upcoming Chennai technical workshops, conferences and major developer community events appropriate for students. Exclude past events."
+  }
+]
