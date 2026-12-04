@@ -69,6 +69,32 @@
       "registrationUrl": "https://forms.gle/cyGFuauHZXvhPqGf9"
     },
     {
+      "title": "promptwaves",
+      "type": "Hackathon",
+      "startDate": "2026-12-09",
+      "endDate": "2026-12-09",
+      "timeText": "",
+      "place": "Online",
+      "details": "promptwaves is an online hackathon with no theme restrictions.",
+      "id": "auto-d62a1d7001017ca066005a43",
+      "sourceName": "Devfolio",
+      "sourceUrl": "https://devfolio.co/explore",
+      "eventUrl": "https://promptwaves.devfolio.co/"
+    },
+    {
+      "title": "CTF CICADA 2026",
+      "type": "Hackathon",
+      "startDate": "2026-12-10",
+      "endDate": "2026-12-10",
+      "timeText": "",
+      "place": "Online",
+      "details": "CTF CICADA 2026 is an online hackathon with no theme restrictions.",
+      "id": "auto-50050f4ee5f0bd21a1f330c8",
+      "sourceName": "Devfolio",
+      "sourceUrl": "https://devfolio.co/explore",
+      "eventUrl": "https://ctf-cicada26.devfolio.co/"
+    },
+    {
       "title": "3-Days Hands-On Masterclass on Autonomous Mobile Robots – Explore, Learn & Build 2026",
       "type": "Workshop",
       "startDate": "2026-12-11",
@@ -81,6 +107,19 @@
       "sourceUrl": "https://www.knowafest.com/cities/chennai",
       "eventUrl": "https://www.knowafest.com/event/3-day-hands-on-masterclass-on-autonomous-mobile-robots-explore-learn-build-hepelancer",
       "registrationUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdH2p9tVYp3TJtWFOySomqJ9M57O5KOQp4ry6bhoERxGUhBxg/viewform"
+    },
+    {
+      "title": "hackodisha-6.0",
+      "type": "Hackathon",
+      "startDate": "2026-12-11",
+      "endDate": "2026-12-11",
+      "timeText": "",
+      "place": "Online",
+      "details": "hackodisha-6.0 is an online hackathon with no theme restrictions.",
+      "id": "auto-e233ad85d4d94f6c6fa3ba41",
+      "sourceName": "Devfolio",
+      "sourceUrl": "https://devfolio.co/explore",
+      "eventUrl": "https://hackodisha-6a.devfolio.co/"
     },
     {
       "title": "Ms Excel Workshop 2026",
@@ -125,6 +164,19 @@
       "registrationUrl": "https://unstop.com/hackathons/hackz26-computer-science-and-engineering-association-csea-ceg-anna-university-1776729?lb=useRBrnr"
     },
     {
+      "title": "Hackfinity27",
+      "type": "Hackathon",
+      "startDate": "2026-12-16",
+      "endDate": "2026-12-16",
+      "timeText": "",
+      "place": "Online",
+      "details": "Hackfinity27 is an online hackathon with no theme restrictions.",
+      "id": "auto-cc8b96f57e7037e80ef2e35a",
+      "sourceName": "Devfolio",
+      "sourceUrl": "https://devfolio.co/explore",
+      "eventUrl": "https://hackfinity27.devfolio.co/"
+    },
+    {
       "title": "CODE-AI 7 AI Hackathon",
       "type": "Hackathon",
       "startDate": "2026-12-20",
@@ -153,6 +205,19 @@
       "registrationUrl": "https://forms.gle/zY6AXJxPXVTCrf647"
     },
     {
+      "title": "Winter of Code 6.0",
+      "type": "Hackathon",
+      "startDate": "2027-01-10",
+      "endDate": "2027-01-10",
+      "timeText": "",
+      "place": "Online",
+      "details": "Winter of Code 6.0 is an online hackathon with no theme restrictions.",
+      "id": "auto-f796b2e3cec9cc996d41a44f",
+      "sourceName": "Devfolio",
+      "sourceUrl": "https://devfolio.co/explore",
+      "eventUrl": "https://woc6.devfolio.co/"
+    },
+    {
       "title": "International Conference on Multidisciplinary Sciences and Technologies ICMST 2027",
       "type": "Event",
       "startDate": "2027-01-29",
@@ -165,6 +230,19 @@
       "sourceUrl": "https://www.knowafest.com/cities/chennai",
       "eventUrl": "https://www.knowafest.com/event/international-conference-on-multidisciplinary-sciences-and-technologies",
       "registrationUrl": "https://forms.gle/6PCNsLjBs9EA7HHV6"
+    },
+    {
+      "title": "Hacksprint 3.0",
+      "type": "Hackathon",
+      "startDate": "2027-02-05",
+      "endDate": "2027-02-05",
+      "timeText": "",
+      "place": "Online",
+      "details": "Hacksprint 3.0 is an online hackathon with no theme restrictions.",
+      "id": "auto-08d4b94c763964c729d4b6fb",
+      "sourceName": "Devfolio",
+      "sourceUrl": "https://devfolio.co/explore",
+      "eventUrl": "https://hacksprint-3.devfolio.co/"
     }
   ]
 }
