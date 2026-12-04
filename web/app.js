@@ -1,5 +1,6 @@
 import { esc, safeUrl, parseSheet, searchSheet, dateKey, wpmComment, timeText, WORDS } from "./util.js";
 import { firebaseConfig } from "./config.js";
+import { openEventTeams } from "./event-teams.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, addDoc, setDoc, getDoc, getDocs, deleteDoc, updateDoc, query, where, orderBy, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -53,7 +54,7 @@ function start() {
   document.querySelectorAll("#nav button").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
   onAuthStateChanged(auth, async (u) => {
     clearAll(); S.user = u; S.isAdmin = false;
-    if (!u) { $("app").classList.add("hidden"); $("login").classList.remove("hidden"); return; }
+    if (!u) { closeModal(); $("app").classList.add("hidden"); $("login").classList.remove("hidden"); return; }
     try { S.isAdmin = (await getDoc(doc(db, "admins", u.uid))).exists(); } catch {}
     $("login").classList.add("hidden"); $("app").classList.remove("hidden");
     $("who").textContent = myName() + (S.isAdmin ? " (admin)" : "");
@@ -69,6 +70,8 @@ function go(tab) {
 }
 
 // ---------------- CAMPUS ----------------
+const TEAM_EVENT_TYPES = new Set(["Event", "Workshop", "Nearby", "Hackathon"]);
+
 function renderCampus() {
   view.innerHTML = `<h1>Hey ${esc(firstName())} 👋</h1><p class="sub">${S.isAdmin ? "Admin mode: with great power comes great spam" : esc(pick(JOKES))}</p>
     <input id="q" class="input" placeholder="Search events, places..."><div class="chips" id="chips"></div><div id="list"></div>
@@ -81,7 +84,7 @@ function renderCampus() {
     return `<article class="card" data-id="${esc(it.id)}"><div class="row"><span class="tag">${esc(it.type)}</span>${S.isAdmin && !it.automatic ? `<button class="link danger" data-del="${esc(it.id)}">Delete</button>` : ""}</div>
       <h3>${esc(it.title)}</h3>${o ? `${it.whenText ? `<div>🕒 ${esc(it.whenText)}</div>` : ""}${it.place ? `<div>📍 ${esc(it.place)}</div>` : ""}
       ${it.details ? `<p class="muted pre">${esc(it.details)}</p>` : ""}${it.type === "Exam" ? `<p class="accent small">${esc(EXAM_JOKES[it.id.length % EXAM_JOKES.length])}</p>` : ""}
-      <div class="row" style="justify-content:flex-start">${reg ? link(reg, it.linkLabel || "Register") : ""}${it.full ? `<button class="btn alt" data-full="${esc(it.id)}">&gt;&gt; Details</button>` : ""}</div>` : '<p class="muted small" style="margin:0">Tap for venue &amp; timings</p>'}</article>`;
+      <div class="row" style="justify-content:flex-start">${reg ? link(reg, it.linkLabel || "Register") : ""}${TEAM_EVENT_TYPES.has(it.type) ? `<button class="btn alt" data-team="${esc(it.id)}">Find teammates</button>` : ""}${it.full ? `<button class="btn alt" data-full="${esc(it.id)}">&gt;&gt; Details</button>` : ""}</div>` : '<p class="muted small" style="margin:0">Tap for venue &amp; timings</p>'}</article>`;
   };
   const draw = () => {
     const l = items.filter((i) => (filter === "All" || i.type === filter || (filter === "Upcoming" && i.automatic)) && (!term || (i.title + " " + i.place).toLowerCase().includes(term)));
@@ -97,6 +100,12 @@ function renderCampus() {
     if (del) { if (confirm("Delete this post?")) deleteDoc(doc(db, "feed", del.dataset.del)).catch((x) => toast(x.message)); return; }
     const f = e.target.closest("[data-full]");
     if (f) { showFull(items.find((i) => i.id === f.dataset.full)); return; }
+    const teamButton = e.target.closest("[data-team]");
+    if (teamButton) {
+      const event = items.find((item) => item.id === teamButton.dataset.team);
+      if (event && TEAM_EVENT_TYPES.has(event.type)) openEventTeams({ db, user: S.user, event, openModal, closeModal });
+      return;
+    }
     const a = e.target.closest("article"); if (a) { const id = a.dataset.id; open.has(id) ? open.delete(id) : open.add(id); draw(); }
   };
   if ($("add")) $("add").onclick = showAddPost;
