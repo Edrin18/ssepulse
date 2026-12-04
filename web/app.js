@@ -3,7 +3,7 @@ import { firebaseConfig } from "./config.js";
 import { openEventTeams } from "./event-teams.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, setDoc, getDoc, getDocs, deleteDoc, updateDoc, query, where, orderBy, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, addDoc, setDoc, getDoc, getDocs, deleteDoc, updateDoc, query, where, orderBy, limit, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const APP_VERSION = "1.9.1";
 const DAY = 24 * 60 * 60 * 1000;
@@ -54,7 +54,7 @@ function start() {
   document.querySelectorAll("#nav button").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
   onAuthStateChanged(auth, async (u) => {
     clearAll(); S.user = u; S.isAdmin = false;
-    if (!u) { closeModal(); $("app").classList.add("hidden"); $("login").classList.remove("hidden"); return; }
+    if (!u) { closeModal(); view.replaceChildren(); $("app").classList.add("hidden"); $("login").classList.remove("hidden"); return; }
     try { S.isAdmin = (await getDoc(doc(db, "admins", u.uid))).exists(); } catch {}
     $("login").classList.add("hidden"); $("app").classList.remove("hidden");
     $("who").textContent = myName() + (S.isAdmin ? " (admin)" : "");
@@ -228,8 +228,10 @@ function renderExams() {
 // ---------------- FACULTY ----------------
 function renderFaculty() {
   view.innerHTML = `<div class="row"><div><h1>Rate your faculty</h1><p class="sub">Be honest. Be kind. Faculty have feelings too.</p></div><button class="btn" id="rate">+ Rate</button></div>
-    <p class="muted small">Reviews are posted as "Anonymous student".</p><input id="q" class="input" placeholder="Search faculty or course..."><div id="out"></div>`;
+    <p class="muted small">Students see anonymous reviews. CampusPulse admins can see the reviewer’s account name on new reviews.</p><input id="q" class="input" placeholder="Search faculty or course..."><div id="out"></div>`;
   let list = [], term = "";
+  const isAdmin = S.isAdmin;
+  let authors = new Map(), authorStatus = "Loading reviewer names…";
   const stars = (n) => "★".repeat(n) + "☆".repeat(5 - n);
   const draw = () => {
     const l = list.filter((r) => !term || r.faculty.toLowerCase().includes(term) || r.subject.toLowerCase().includes(term));
@@ -238,30 +240,55 @@ function renderFaculty() {
     const g = {}; l.forEach((r) => { const k = r.faculty.trim().toLowerCase(); (g[k] = g[k] || { name: r.faculty.trim(), s: [] }).s.push(r.stars); });
     const board = Object.values(g).map((x) => ({ name: x.name, n: x.s.length, avg: x.s.reduce((a, b) => a + b, 0) / x.s.length })).sort((a, b) => b.avg - a.avg);
     $("out").innerHTML = `<h3>Leaderboard</h3>${board.map((b) => `<div class="card row"><div><b>${esc(b.name)}</b><div class="muted small">${b.n} review${b.n === 1 ? "" : "s"}</div></div><div class="accent" style="font-size:18px">${b.avg.toFixed(1)} ★</div></div>`).join("")}
-      <h3>Latest reviews</h3>${l.map((r) => `<div class="card"><div class="row"><b>${esc(r.faculty)}</b>${S.isAdmin ? `<button class="link danger" data-del="${esc(r.id)}">Delete</button>` : ""}</div>
-      <div class="muted small">Subject: ${esc(r.subject)}</div><div class="accent" style="font-size:18px">${stars(r.stars)}</div>${r.comment ? `<p class="pre" style="margin:4px 0">${esc(r.comment)}</p>` : ""}<div class="muted small">- Anonymous student</div></div>`).join("")}`;
+      <h3>Latest reviews</h3>${l.map((r) => `<div class="card"><div class="row"><b>${esc(r.faculty)}</b>${isAdmin ? `<button class="link danger" data-del="${esc(r.id)}">Delete</button>` : ""}</div>
+      <div class="muted small">Subject: ${esc(r.subject)}</div><div class="accent" style="font-size:18px">${stars(r.stars)}</div>${r.comment ? `<p class="pre" style="margin:4px 0">${esc(r.comment)}</p>` : ""}
+      <div class="muted small">${isAdmin ? `Reviewer (admin only): ${esc(authors.get(r.id) || authorStatus || "Name unavailable")}` : "Anonymous student"}</div></div>`).join("")}`;
   };
   $("q").oninput = (e) => { term = e.target.value.trim().toLowerCase(); draw(); };
-  $("out").onclick = (e) => { const d = e.target.closest("[data-del]"); if (d && confirm("Delete this review?")) deleteDoc(doc(db, "ratings", d.dataset.del)).catch((x) => toast(x.message)); };
+  $("out").onclick = async (e) => {
+    const button = e.target.closest("[data-del]");
+    if (!isAdmin || !button || !confirm("Delete this review?")) return;
+    const batch = writeBatch(db);
+    batch.delete(doc(db, "ratings", button.dataset.del));
+    batch.delete(doc(db, "ratingAuthors", button.dataset.del));
+    try { await batch.commit(); } catch (error) { toast(error.message); }
+  };
   $("rate").onclick = () => {
     let st = 0;
-    openModal(`<h2>Rate a faculty</h2><input id="r1" class="input" placeholder="Faculty name"><input id="r2" class="input" placeholder="Subject they teach">
-      <div class="muted small">Overall rating</div><div class="stars" id="sr"></div><textarea id="r3" rows="3" placeholder="How was the teaching? (optional)"></textarea>
+    openModal(`<h2>Rate a faculty</h2><p class="muted small">Your account name is visible to CampusPulse admins only.</p>
+      <input id="r1" class="input" maxlength="160" placeholder="Faculty name"><input id="r2" class="input" maxlength="160" placeholder="Subject they teach">
+      <div class="muted small">Overall rating</div><div class="stars" id="sr"></div><textarea id="r3" rows="3" maxlength="2000" placeholder="How was the teaching? (optional)"></textarea>
       <div class="row" style="justify-content:flex-end"><button class="link" id="cx">Cancel</button><button class="btn" id="ok">Submit</button></div>`, () => {
       const ds = () => ($("sr").innerHTML = [1, 2, 3, 4, 5].map((i) => `<button data-s="${i}">${i <= st ? "★" : "☆"}</button>`).join(""));
       ds(); $("sr").onclick = (e) => { const b = e.target.closest("[data-s]"); if (b) { st = +b.dataset.s; ds(); } };
       $("cx").onclick = closeModal;
-      $("ok").onclick = async () => {
+      $("ok").onclick = async (event) => {
         const faculty = $("r1").value.trim(), subject = $("r2").value.trim();
         if (!faculty || !subject || !st) return toast("Please fill the name, subject and stars");
-        try { await addDoc(collection(db, "ratings"), { faculty, subject, stars: st, comment: $("r3").value.trim(), userId: S.user.uid, createdAt: Date.now() }); closeModal(); }
-        catch (x) { toast("Could not submit: " + x.message); }
+        const user = S.user;
+        const review = { faculty, subject, stars: st, comment: $("r3").value.trim(), createdAt: Date.now() };
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+          const { claims } = await user.getIdTokenResult();
+          const studentName = typeof claims.name === "string" ? claims.name : "";
+          const ref = doc(collection(db, "ratings"));
+          const batch = writeBatch(db);
+          batch.set(ref, review);
+          batch.set(doc(db, "ratingAuthors", ref.id), { studentName, userId: user.uid, createdAt: review.createdAt });
+          await batch.commit();
+          if (button.isConnected) closeModal();
+        } catch (x) { toast("Could not submit: " + x.message); }
+        finally { button.disabled = false; }
       };
     });
   };
   S.subs.push(onSnapshot(query(collection(db, "ratings"), orderBy("createdAt", "desc"), limit(500)),
     (snap) => { list = snap.docs.map((d) => { const x = d.data(); return { id: d.id, faculty: x.faculty || "", subject: x.subject || "", stars: Number(x.stars) || 0, comment: x.comment || "" }; }); draw(); },
     (e) => toast("Could not load reviews: " + e.message)));
+  if (isAdmin) S.subs.push(onSnapshot(query(collection(db, "ratingAuthors"), orderBy("createdAt", "desc"), limit(500)),
+    (snap) => { authors = new Map(snap.docs.map((row) => [row.id, row.data().studentName])); authorStatus = ""; draw(); },
+    () => { authors.clear(); authorStatus = "Could not load reviewer names"; draw(); }));
 }
 
 // ---------------- CHAT + FEEDBACK ----------------
