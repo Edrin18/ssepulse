@@ -4,19 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Campus Pulse</title>
-  <meta name="theme-color" content="#0F1216">
+  <meta name="theme-color" content="#11151d">
   <link rel="icon" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261213">
 </head>
 <body>
-  <section id="login" class="login hidden">
-    <img src="assets/icon-192.png" alt="" class="login-logo">
-    <h1>Campus Pulse</h1>
-    <p class="accent">Everything happening on campus.<br>Except your motivation. That's on you.</p>
-    <button id="loginBtn" class="btn big">Continue with Google</button>
-    <p id="loginErr" class="err"></p>
+  <section id="login" class="login login-screen hidden" aria-labelledby="login-title">
+    <div class="login-card">
+      <div class="login-copy">
+        <h1 id="login-title">Campus <span>Pulse</span></h1>
+        <p class="login-description">Find campus events, check your exam seating and meet your next hackathon team.</p>
+        <button id="loginBtn" class="btn big" type="button">Continue with Google <span aria-hidden="true">↗</span></button>
+        <p id="loginErr" class="err" role="status"></p>
+      </div>
+      <figure class="campus-photo">
+        <img src="assets/icon-512.png" alt="Students gathered outside the SIMATS Engineering building">
+        <figcaption>SIMATS Engineering</figcaption>
+      </figure>
+    </div>
   </section>
 
   <section id="setup" class="login hidden">
@@ -26,23 +33,25 @@
 
   <div id="app" class="hidden">
     <header class="top">
-      <img src="assets/favicon.png" alt="" class="top-logo"><b>Campus Pulse</b>
-      <span class="grow"></span><span id="who" class="muted small"></span>
-      <button id="logout" class="link">Logout</button>
+      <div class="top-brand"><img src="assets/favicon.png" alt="" class="top-logo"><b>Campus Pulse</b></div>
+      <div class="top-account">
+        <span id="who" class="muted small"></span>
+        <button id="logout" class="link" type="button">Logout</button>
+      </div>
     </header>
-    <nav id="nav">
-      <button data-tab="campus"><i>📅</i><span>Campus</span></button>
-      <button data-tab="exams"><i>📝</i><span>Exams</span></button>
-      <button data-tab="faculty"><i>⭐</i><span>Faculty</span></button>
-      <button data-tab="chat"><i>💬</i><span>Chat</span></button>
-      <button data-tab="type"><i>⌨️</i><span>Type</span></button>
-      <button data-tab="about"><i>😎</i><span>About</span></button>
+    <nav id="nav" aria-label="Campus Pulse sections">
+      <button type="button" data-tab="campus"><i aria-hidden="true">📅</i><span>Campus</span></button>
+      <button type="button" data-tab="exams"><i aria-hidden="true">📝</i><span>Exams</span></button>
+      <button type="button" data-tab="faculty"><i aria-hidden="true">⭐</i><span>Faculty</span></button>
+      <button type="button" data-tab="chat"><i aria-hidden="true">💬</i><span>Chat</span></button>
+      <button type="button" data-tab="type"><i aria-hidden="true">⌨️</i><span>Type</span></button>
+      <button type="button" data-tab="about"><i aria-hidden="true">ℹ️</i><span>About</span></button>
     </nav>
     <main id="view"></main>
   </div>
 
   <div id="modal" class="modal hidden"></div>
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast hidden" role="status"></div>
   <script type="module" src="app.js"></script>
 </body>
 </html>
