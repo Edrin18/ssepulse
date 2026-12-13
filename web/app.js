@@ -1,6 +1,7 @@
 import { esc, safeUrl, parseSheet, searchSheet, dateKey, wpmComment, timeText, WORDS } from "./util.js";
 import { firebaseConfig } from "./config.js";
 import { openEventTeams } from "./event-teams.js";
+import { renderCourseNotes } from "./course-notes.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, addDoc, setDoc, getDoc, getDocs, deleteDoc, updateDoc, query, where, orderBy, limit, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -65,7 +66,11 @@ function start() {
 function go(tab) {
   S.tab = tab; clearAll();
   document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
-  ({ campus: renderCampus, exams: renderExams, faculty: renderFaculty, chat: renderChat, type: renderType, about: renderAbout })[tab]();
+  const notes = () => renderCourseNotes({
+    db, user: S.user, isAdmin: S.isAdmin, view, openModal, closeModal, toast,
+    subscribe: (unsubscribe) => S.subs.push(unsubscribe),
+  });
+  ({ campus: renderCampus, exams: renderExams, faculty: renderFaculty, notes, chat: renderChat, type: renderType, about: renderAbout })[tab]();
   window.scrollTo(0, 0);
 }
 

@@ -1,0 +1,506 @@
+[
+  {
+    "courseCode": "CSA0510",
+    "title": "Data Base Management Systems",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://saveetha-hub.netlify.app/CSA0510%20Database%20management%20systems.pdf"
+  },
+  {
+    "courseCode": "CSA51",
+    "title": "Cryptography",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://saveetha-hub.netlify.app/CSA51.pdf"
+  },
+  {
+    "courseCode": "CSA43",
+    "title": "Internet Programming",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://saveetha-hub.netlify.app/CSA43%20Internet%20Programming.pdf"
+  },
+  {
+    "courseCode": "CSA04",
+    "title": "Operating System",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://saveetha-hub.netlify.app/CSA04.pdf"
+  },
+  {
+    "courseCode": "CSA06",
+    "title": "Design Analysis and Algorithms",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://saveetha-hub.netlify.app/CSA06.pdf"
+  },
+  {
+    "courseCode": "CSA17",
+    "title": "Artificial Intelligence",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://saveetha-hub.netlify.app/CSA17.pdf"
+  },
+  {
+    "courseCode": "CSA14",
+    "title": "Compiler Design",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://saveetha-hub.netlify.app/CSA14.pdf"
+  },
+  {
+    "courseCode": "CSA13",
+    "title": "Theory of Computation",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://saveetha-hub.netlify.app/CSA13.pdf"
+  },
+  {
+    "courseCode": "CSA07",
+    "title": "Computer Networks",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://saveetha-hub.netlify.app/CSA07.pdf"
+  },
+  {
+    "courseCode": "CSA12",
+    "title": "Computer Architecture",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://saveetha-hub.netlify.app/CSA12%20Computer%20Architecture.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Data Warehousing & Data Mining",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1753152853788-rwwc7ayhm6.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Computer Vision Concept Map",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1753167981224-6gqan5lskdn.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Importing Data & Data Visualisation",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1759762939695-vcdb8k599ps.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "C Programming Syllabus",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1759860379405-b99clh0h6rq.pdf"
+  },
+  {
+    "courseCode": "ZA2414",
+    "title": "Fundamentals of Computing (Manual)",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1759896018773-za24143bhjs.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Query Processing for Data Science",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1762837507771-wbtfu9ouehb.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Machine Learning Study Guide",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1763880553642-7wfnibi7zcg.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Computer Networks Lab Links",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1764329790318-1qvlf4avrur.pdf"
+  },
+  {
+    "courseCode": "LFE04",
+    "title": "Computer Network Experiments List",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1764329808771-82mlfe04ds.pdf"
+  },
+  {
+    "courseCode": "SN16",
+    "title": "Cloud Computing Concept Map",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1765204386796-y6sn16ibmjd.pdf"
+  },
+  {
+    "courseCode": "AFX40",
+    "title": "DBMS List of Topics",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1767023899670-8v8afx40qbh.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Data Warehousing & Mining Concept Map (Mohammed)",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1767670816939-lmegi7p5dh9.pdf"
+  },
+  {
+    "courseCode": "PXA76",
+    "title": "Ethical Hacking Concept Map",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1767769153769-qsubopxa76.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Cloud Computing Concept Map (Alt)",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1771039266283-e5ufxdg7gtb.pdf"
+  },
+  {
+    "courseCode": "VU74",
+    "title": "Object Oriented Analysis & Design Concept Map",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1771647284300-73vu74b05u9.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Artificial Intelligence Concept Map (Alt)",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1771657754538-o42lxilhjb.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Computer Architecture Concept Map (Alt)",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1772204519329-gawv4dw7jj.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Computer Architecture Lab Manual",
+    "category": "Computer Science",
+    "format": "DOCX",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1772204578413-7lde7iyvop2.docx"
+  },
+  {
+    "courseCode": "",
+    "title": "TOC Lab Manual",
+    "category": "Computer Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1774503440620-5jm1brgxrcb.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Cloud Computing Lab Manual",
+    "category": "Computer Science",
+    "format": "DOCX",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1774504182740-a7f902wuxys.docx"
+  },
+  {
+    "courseCode": "",
+    "title": "CNS Lab Programs List",
+    "category": "Computer Science",
+    "format": "DOCX",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1774504192588-ufe4wqv0xuo.docx"
+  },
+  {
+    "courseCode": "UBA28",
+    "title": "Professional Ethics",
+    "category": "Theory",
+    "format": "PDF",
+    "url": "https://saveetha-hub.netlify.app/UBA28%20Professional%20Ethics.pdf"
+  },
+  {
+    "courseCode": "BTA01",
+    "title": "Biology",
+    "category": "Theory",
+    "format": "PDF",
+    "url": "https://saveetha-hub.netlify.app/BTA01.pdf"
+  },
+  {
+    "courseCode": "CSA57",
+    "title": "Fundamentals of computing",
+    "category": "Theory",
+    "format": "PDF",
+    "url": "https://saveetha-hub.netlify.app/CSA57%20Fundamentals%20of%20Computing.pdf"
+  },
+  {
+    "courseCode": "ECA10",
+    "title": "Microprocessor and Microcontrollers",
+    "category": "Theory",
+    "format": "PDF",
+    "url": "https://saveetha-hub.netlify.app/ECA10%20Microprocessor%20Architecture%20and%20Assembly%20language%20programming.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "BEEE CSE MCQ Final",
+    "category": "Theory",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1751362143788-f9u3s2nhnm8.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "PDSD Concept Map Book",
+    "category": "Theory",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1753205112034-tji0nkjohtc.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Encoding Schemes & Number System",
+    "category": "Theory",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1759956879409-t6ogffhelgt.pdf"
+  },
+  {
+    "courseCode": "FAL24",
+    "title": "Control Systems",
+    "category": "Theory",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1765120807831-ffal24e0sdo.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Nano Electronics Concept Map",
+    "category": "Theory",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1765121868930-icmkrmfv6m.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Analog & Digital Communication",
+    "category": "Theory",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1765121871072-qwrcbqsqv0j.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "ADC Updated Lab Manual",
+    "category": "Theory",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1765121872495-d8uahn3z9dl.pdf"
+  },
+  {
+    "courseCode": "QPC02",
+    "title": "VLSI Concept Map",
+    "category": "Theory",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1765121892381-qpc02ludcd.pdf"
+  },
+  {
+    "courseCode": "NR12",
+    "title": "Principles of Digital System Design Lab Manual",
+    "category": "Theory",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1767015643158-nr12sr1bj8.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Microprocessor Architecture & Assembly Book",
+    "category": "Theory",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1773001787639-w7ndkcwvxq.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "BEEE A3 Scanned Book",
+    "category": "Theory",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1773030502782-ac3fsrrlvdk.pdf"
+  },
+  {
+    "courseCode": "UBA01",
+    "title": "M1-Engineering Mathematics",
+    "category": "Mathematics",
+    "format": "PDF",
+    "url": "https://saveetha-hub.netlify.app/UBA01-%20Engineering%20Mathematics%20I.pdf"
+  },
+  {
+    "courseCode": "UBA04",
+    "title": "M2-Discrete Mathematics",
+    "category": "Mathematics",
+    "format": "PDF",
+    "url": "https://saveetha-hub.netlify.app/UBA04-%20Discrete%20Mathematics.pdf"
+  },
+  {
+    "courseCode": "OS43",
+    "title": "EM1 Syllabus",
+    "category": "Mathematics",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1758256623743-4os43a0j4gq.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Statistics & Linear Algebra",
+    "category": "Mathematics",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1764174347196-6kjx0dgk0up.pdf"
+  },
+  {
+    "courseCode": "FOI629",
+    "title": "Applied Mathematics",
+    "category": "Mathematics",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1764376598745-yfoi629lylf.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Numerical Methods",
+    "category": "Mathematics",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1765373170391-or2vygrvrm.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Applied Mathematics Syllabus",
+    "category": "Mathematics",
+    "format": "Image",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1766759591487-7pkmuwf8k9i.jpeg"
+  },
+  {
+    "courseCode": "",
+    "title": "Discrete Mathematics Tutorial",
+    "category": "Mathematics",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1767349379633-wjeuqt3eucl.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Engineering Mathematics Tutorial",
+    "category": "Mathematics",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1767349384990-0645r6thr9s4.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Engineering Mathematics Textbook",
+    "category": "Mathematics",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1767349389746-5yw9ogr3b5p.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Engineering Mathematics Concept Map",
+    "category": "Mathematics",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1767349426836-0byf3wuyjhh5.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Probability Model Paper",
+    "category": "Mathematics",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1769955974684-sqbeqkgwqqb.pdf"
+  },
+  {
+    "courseCode": "UBA48",
+    "title": "Engineering Physics",
+    "category": "Science",
+    "format": "PDF",
+    "url": "https://saveetha-hub.netlify.app/UBA48%20Engineering%20Physics.pdf"
+  },
+  {
+    "courseCode": "UBA49",
+    "title": "Engineering Chemistry",
+    "category": "Science",
+    "format": "PDF",
+    "url": "https://saveetha-hub.netlify.app/UBA49%20Engineering%20Chemistry.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Engineering Physics Concept Map (Alt)",
+    "category": "Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1772204516728-aqyndfut3s5.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Engineering Chemistry Concept Map (Alt)",
+    "category": "Science",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1772204518392-atnvwjeaz6s.pdf"
+  },
+  {
+    "courseCode": "YXG05",
+    "title": "Python Programming Syllabus",
+    "category": "Python Programming",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1774845965147-yxg05ahswzi.pdf"
+  },
+  {
+    "courseCode": "CKY45",
+    "title": "Python Unit 1",
+    "category": "Python Programming",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1774845963928-vcky45zemve.pdf"
+  },
+  {
+    "courseCode": "UHI77",
+    "title": "Python Unit 2",
+    "category": "Python Programming",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1774845962120-dk9b71uhi77.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Python Unit 3",
+    "category": "Python Programming",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1774845961242-2414znypc8kh.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Python Unit 4 & 5",
+    "category": "Python Programming",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1774845957029-2sa3hzmqog8.pdf"
+  },
+  {
+    "courseCode": "BX06",
+    "title": "Python University Exam Coding Questions",
+    "category": "Python Programming",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1774845965761-5v25bo7bx06.pdf"
+  },
+  {
+    "courseCode": "QIJ63",
+    "title": "Python Interview Guide with Answers",
+    "category": "Python Programming",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1774845966146-4xwu9qij63c.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Python Technical QP with Answers",
+    "category": "Python Programming",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1774845966659-thul7tohse.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Python Assignment 1 (Sets)",
+    "category": "Python Programming",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1774845967398-2zy3nw2q60m.pdf"
+  },
+  {
+    "courseCode": "",
+    "title": "Python Assignment 2 (Sets)",
+    "category": "Python Programming",
+    "format": "PDF",
+    "url": "https://kqgamenaolrsdsakcadf.supabase.co/storage/v1/object/public/file-uploads/uploads/1774845967926-5bhekncxs2.pdf"
+  }
+]

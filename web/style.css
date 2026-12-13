@@ -148,7 +148,7 @@ textarea { resize: vertical; }
   inset: auto 0 0;
   z-index: 12;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 3px;
   padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
   background: #151a24;
@@ -208,6 +208,15 @@ textarea { resize: vertical; }
 #list article.card > .row:last-child { margin-top: 12px; }
 .row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .card .row > .btn { max-width: 100%; overflow-wrap: anywhere; }
+.notes-meta { margin: .35rem 0 1rem; }
+.notes-grid { display: grid; gap: 12px; }
+.notes-grid > .card { margin: 0; }
+.notes-grid > .empty { grid-column: 1 / -1; }
+.notes-form label { display: block; margin-top: 9px; }
+.notes-form label[hidden] { display: none; }
+[data-add-note][hidden] { display: none; }
+.notes-form .row { margin-top: 14px; }
+.notes-form .err:empty { display: none; }
 .tag {
   display: inline-block;
   padding: 3px 9px;
@@ -300,6 +309,7 @@ textarea { resize: vertical; }
 
 @media (min-width: 680px) {
   #list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .notes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
 @media (min-width: 900px) {
   #nav { inset: var(--header-height) auto 0 0; width: var(--nav-width); grid-template-columns: 1fr; align-content: start; gap: 6px; border-top: 0; border-right: 1px solid var(--line); padding: 21px 12px; }
