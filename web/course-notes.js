@@ -1,17 +1,10 @@
-import { collection, deleteDoc, doc, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { Bytes, collection, doc, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { esc } from "./util.js";
 
-const MAX_PDF_BYTES = 10 * 1024 * 1024;
-const storageSdkUrl = "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
-
-async function pdfStorage(db, path) {
-  const sdk = await import(storageSdkUrl);
-  return { ...sdk, fileRef: sdk.ref(sdk.getStorage(db.app), path) };
-}
+const MAX_PDF_BYTES = 900 * 1024;
 
 export function renderCourseNotes({ db, user, isAdmin, view, openModal, closeModal, toast, subscribe }) {
   const collectionRef = collection(db, "courseNotes");
-  const fileUploadsEnabled = Boolean(db.app.options.storageBucket);
   let entries = [];
   let loading = true, failed = false;
   view.innerHTML = `<div class="row"><div><h1>Course notes</h1>
@@ -41,10 +34,10 @@ export function renderCourseNotes({ db, user, isAdmin, view, openModal, closeMod
   search.addEventListener("input", draw);
   subscribe(onSnapshot(query(collectionRef, orderBy("createdAt", "desc"), limit(150)), (snapshot) => {
     entries = snapshot.docs.map((item) => ({ ...item.data(), id: item.id }))
-      .filter((item) => item.kind === "pdf" && item.path === `course-notes/${item.ownerId}/${item.id}/document.pdf`);
+      .filter((item) => item.kind === "pdf" && Number.isInteger(item.sizeBytes));
     loading = false;
     failed = false;
-    add.hidden = !fileUploadsEnabled;
+    add.hidden = false;
     draw();
   }, () => {
     loading = false;
@@ -54,13 +47,12 @@ export function renderCourseNotes({ db, user, isAdmin, view, openModal, closeMod
   }));
 
   add.onclick = () => {
-    if (!fileUploadsEnabled) return;
     openModal(`<h2>Upload notes</h2>
       <form class="notes-form">
         <label>Course code <input class="input" name="courseCode" placeholder="CSA0921" maxlength="20" autocapitalize="characters" required></label>
         <label>Title <input class="input" name="title" placeholder="Unit 2 · Java collections" maxlength="120" required></label>
         <label>Description <textarea name="description" rows="2" maxlength="500" placeholder="Optional"></textarea></label>
-        <label>PDF, up to 10 MB <input class="input" name="pdf" type="file" accept="application/pdf,.pdf" required></label>
+        <label>PDF, up to 900 KB <input class="input" name="pdf" type="file" accept="application/pdf,.pdf" required></label>
         <p class="err" role="status" data-note-error></p>
         <div class="row"><button class="link" type="button" data-note-cancel>Cancel</button><button class="btn" type="submit">Publish notes</button></div>
       </form>`, (modal) => {
@@ -74,27 +66,24 @@ export function renderCourseNotes({ db, user, isAdmin, view, openModal, closeMod
         if (button.disabled) return;
         button.disabled = true;
         error.textContent = "";
-        let uploaded;
         try {
           const courseCode = fields.courseCode.value.trim().toUpperCase();
           const title = fields.title.value.trim();
           if (!/^[A-Z0-9][A-Z0-9 -]{1,19}$/.test(courseCode) || !title) throw new Error("Enter a course code and a title.");
           const file = fields.pdf.files[0];
           if (!file || file.size > MAX_PDF_BYTES || await file.slice(0, 5).text() !== "%PDF-") {
-            throw new Error("Choose a valid PDF file up to 10 MB.");
+            throw new Error("Choose a valid PDF file up to 900 KB.");
           }
           const noteRef = doc(collectionRef);
-          const path = `course-notes/${user.uid}/${noteRef.id}/document.pdf`;
-          const record = { courseCode, title, kind: "pdf", description: fields.description.value.trim(),
-            ownerId: user.uid, official: isAdmin, path, createdAt: serverTimestamp() };
-          const storage = await pdfStorage(db, path);
-          await storage.uploadBytes(storage.fileRef, file, { contentType: "application/pdf" });
-          uploaded = storage;
-          await setDoc(noteRef, record);
+          const bytes = Bytes.fromUint8Array(new Uint8Array(await file.arrayBuffer()));
+          const batch = writeBatch(db);
+          batch.set(noteRef, { courseCode, title, kind: "pdf", description: fields.description.value.trim(),
+            ownerId: user.uid, official: isAdmin, sizeBytes: file.size, createdAt: serverTimestamp() });
+          batch.set(doc(noteRef, "files", "pdf"), { bytes });
+          await batch.commit();
           if (form.isConnected) closeModal();
           toast("Notes published.");
         } catch (failure) {
-          if (uploaded) await uploaded.deleteObject(uploaded.fileRef).catch(() => {});
           error.textContent = failure.message || "Could not publish notes.";
         } finally {
           button.disabled = false;
@@ -112,14 +101,18 @@ export function renderCourseNotes({ db, user, isAdmin, view, openModal, closeMod
     if (removing && (entry.ownerId !== user.uid && !isAdmin || !confirm("Remove these notes?"))) return;
     button.disabled = true;
     try {
-      if (!fileUploadsEnabled) throw new Error("PDF storage is not configured.");
-      const storage = await pdfStorage(db, entry.path);
+      const noteRef = doc(collectionRef, entry.id);
+      const fileRef = doc(noteRef, "files", "pdf");
       if (removing) {
-        await storage.deleteObject(storage.fileRef).catch((error) => { if (error.code !== "storage/object-not-found") throw error; });
-        await deleteDoc(doc(collectionRef, entry.id));
+        const batch = writeBatch(db);
+        batch.delete(fileRef);
+        batch.delete(noteRef);
+        await batch.commit();
         toast("Notes removed.");
       } else {
-        const url = URL.createObjectURL(await storage.getBlob(storage.fileRef, MAX_PDF_BYTES));
+        const stored = (await getDoc(fileRef)).data()?.bytes;
+        if (!stored) throw new Error("This PDF is no longer available.");
+        const url = URL.createObjectURL(new Blob([stored.toUint8Array()], { type: "application/pdf" }));
         const link = document.createElement("a");
         link.href = url;
         link.download = `${entry.title.replace(/[\\/:*?"<>|]/g, "-").trim() || "course-notes"}.pdf`;
