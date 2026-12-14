@@ -75,6 +75,7 @@ test("Notes API authorizes uploads, direct downloads and removals", async (t) =>
   assert.equal(response.status, 201);
   const note = await response.json();
   assert.equal(note.title, "Java · யூனிட் 2");
+  assert.equal(note.canRemove, false);
   const path = "/notes/" + note.id;
   assert.equal((await request(path + "/pdf")).status, 401);
   const download = await request(path + "/pdf", "other");
@@ -89,10 +90,13 @@ test("Notes API authorizes uploads, direct downloads and removals", async (t) =>
   const adminListing = await (await request("/notes", "admin")).json();
   assert.equal(adminListing[0].canRemove, true);
   assert.equal((await request(path, "other", { method: "DELETE" })).status, 403);
+  assert.equal((await request(path, "student", { method: "DELETE" })).status, 403);
+  assert.equal((await request(path + "/pdf", "student")).status, 200);
   assert.equal((await request(path, "admin", { method: "DELETE" })).status, 204);
   assert.equal((await request(path + "/pdf", "student")).status, 404);
 
-  const second = await (await request("/notes", "student", upload)).json();
-  assert.equal((await request("/notes/" + second.id, "student", { method: "DELETE" })).status, 204);
+  const second = await (await request("/notes", "admin", upload)).json();
+  assert.equal(second.canRemove, true);
+  assert.equal((await request("/notes/" + second.id, "admin", { method: "DELETE" })).status, 204);
   assert.equal(files.size, 0);
 });

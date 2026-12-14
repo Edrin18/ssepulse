@@ -46,9 +46,9 @@ async function readPdf(request, maxBytes) {
   return pdf;
 }
 
-function visibleNote(note, uid, isAdmin) {
-  const { id, courseCode, title, description, sizeBytes, createdAt, ownerId } = note;
-  return { id, courseCode, title, description, sizeBytes, createdAt, canRemove: isAdmin || ownerId === uid };
+function visibleNote(note, isAdmin) {
+  const { id, courseCode, title, description, sizeBytes, createdAt } = note;
+  return { id, courseCode, title, description, sizeBytes, createdAt, canRemove: isAdmin };
 }
 
 export function createNotesServer({ auth, notes, storage, origins, maxPdfBytes = MAX_PDF_BYTES }) {
@@ -92,7 +92,7 @@ export function createNotesServer({ auth, notes, storage, origins, maxPdfBytes =
 
       if (path === "/notes" && request.method === "GET") {
         const [entries, isAdmin] = await Promise.all([notes.list(), notes.isAdmin(uid)]);
-        return json(response, 200, entries.map((entry) => visibleNote(entry, uid, isAdmin)));
+        return json(response, 200, entries.map((entry) => visibleNote(entry, isAdmin)));
       }
 
       if (path === "/notes" && request.method === "POST") {
@@ -106,6 +106,7 @@ export function createNotesServer({ auth, notes, storage, origins, maxPdfBytes =
             throw new HttpError(400, "Enter a valid course code, title and description.");
           }
           const pdf = await readPdf(request, maxPdfBytes);
+          const isAdmin = await notes.isAdmin(uid);
           const id = randomUUID();
           const fileName = id + ".pdf";
           await storage.put(fileName, pdf);
@@ -115,14 +116,14 @@ export function createNotesServer({ auth, notes, storage, origins, maxPdfBytes =
           } catch (error) {
             // A failed response can occur after Firestore receives the write.
             try {
-              if (await notes.get(id)) return json(response, 201, visibleNote(note, uid, false));
+              if (await notes.get(id)) return json(response, 201, visibleNote(note, isAdmin));
               await storage.remove(fileName);
             } catch {
               console.error("Could not verify or clean up a failed note upload.");
             }
             throw error;
           }
-          return json(response, 201, visibleNote(note, uid, false));
+          return json(response, 201, visibleNote(note, isAdmin));
         } finally {
           uploads -= 1;
         }
@@ -132,6 +133,9 @@ export function createNotesServer({ auth, notes, storage, origins, maxPdfBytes =
       const remove = match && !match[2] && request.method === "DELETE";
       if (!download && !remove) throw new HttpError(405, "Method not allowed.");
 
+      if (remove && !await notes.isAdmin(uid)) {
+        throw new HttpError(403, "Only admins can remove notes.");
+      }
       const id = match[1];
       if (remove && deleting.has(id)) throw new HttpError(409, "Removal is already in progress.");
       if (remove) deleting.add(id);
@@ -150,9 +154,6 @@ export function createNotesServer({ auth, notes, storage, origins, maxPdfBytes =
           return await pipeline(pdf, response);
         }
 
-        if (note.ownerId !== uid && !await notes.isAdmin(uid)) {
-          throw new HttpError(403, "Only the uploader or an admin can remove this note.");
-        }
         await storage.remove(note.fileName);
         await notes.remove(id);
         response.writeHead(204);
