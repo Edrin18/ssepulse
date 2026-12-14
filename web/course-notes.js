@@ -54,7 +54,7 @@ export function renderCourseNotes({ db, user, isAdmin, view, openModal, closeMod
         ${entry.description ? `<p class="muted pre notes-meta">${esc(entry.description)}</p>` : ""}
         <div class="row notes-meta">
           <button class="btn" type="button" data-download-note="${esc(entry.key)}">Download PDF</button>
-          ${canRemove(entry) ? `<button class="link danger" type="button" data-delete-note="${esc(entry.key)}">Remove</button>` : ""}
+          ${isAdmin ? `<button class="link danger" type="button" data-delete-note="${esc(entry.key)}">Remove</button>` : ""}
         </div></article>`).join("");
     const emptyMessage = loading || megaLoading ? "Loading notes…" : failed || megaFailed ? "Could not load all notes." : term ? "No notes match your search." : "No notes shared yet.";
     list.innerHTML = cards || `<p class="empty">${emptyMessage}</p>`;
@@ -62,10 +62,6 @@ export function renderCourseNotes({ db, user, isAdmin, view, openModal, closeMod
 
   function noteTime(entry) {
     return entry.createdAt?.toMillis?.() ?? Number(entry.createdAt || 0);
-  }
-
-  function canRemove(entry) {
-    return entry.backend === "mega" ? entry.canRemove : entry.ownerId === user.uid || isAdmin;
   }
 
   async function loadMega() {
@@ -178,7 +174,7 @@ export function renderCourseNotes({ db, user, isAdmin, view, openModal, closeMod
     const entry = entries.find((item) => item.key === (button.dataset.downloadNote || button.dataset.deleteNote));
     if (!entry) return;
     const removing = button.hasAttribute("data-delete-note");
-    if (removing && (!canRemove(entry) || !confirm("Remove these notes?"))) return;
+    if (removing && (!isAdmin || !confirm("Remove these notes?"))) return;
     button.disabled = true;
     try {
       if (removing) {
