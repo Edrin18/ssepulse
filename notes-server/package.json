@@ -5,5 +5,5 @@
   "type": "module",
   "engines": { "node": "22.x" },
   "scripts": { "start": "node index.mjs", "test": "node --test" },
-  "dependencies": { "firebase-admin": "^13.0.0", "megajs": "^1.2.0" }
+  "dependencies": { "firebase-admin": "^13.0.0" }
 }

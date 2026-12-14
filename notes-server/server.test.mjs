@@ -2,12 +2,6 @@ import assert from "node:assert/strict";
 import { Readable } from "node:stream";
 import test from "node:test";
 import { createNotesServer } from "./server.mjs";
-import { makeTotp } from "./totp.mjs";
-
-test("MEGA authenticator code matches the RFC 6238 SHA-1 test vector", () => {
-  assert.equal(makeTotp("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", 59000), "287082");
-});
-
 test("Notes API authorizes uploads, direct downloads and removals", async (t) => {
   const records = new Map();
   const files = new Map();
@@ -33,7 +27,7 @@ test("Notes API authorizes uploads, direct downloads and removals", async (t) =>
       async isAdmin(uid) { return uid === "admin"; },
     },
     storage: {
-      async put(name, pdf) { files.set(name, pdf); },
+      async put(name, pdf) { files.set(name, pdf); return name; },
       async download(name) {
         return files.has(name) ? Readable.from([files.get(name)]) : undefined;
       },
@@ -85,7 +79,7 @@ test("Notes API authorizes uploads, direct downloads and removals", async (t) =>
 
   const listing = await (await request("/notes", "other")).json();
   assert.deepEqual(listing, [{ ...note, canRemove: false }]);
-  assert.equal("fileName" in listing[0], false);
+  assert.equal("fileId" in listing[0], false);
   assert.equal("ownerId" in listing[0], false);
   const adminListing = await (await request("/notes", "admin")).json();
   assert.equal(adminListing[0].canRemove, true);

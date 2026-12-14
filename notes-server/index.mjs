@@ -1,9 +1,8 @@
 import { cert, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
-import { Storage } from "megajs";
+import { createDriveStorage } from "./drive-storage.mjs";
 import { createNotesServer } from "./server.mjs";
-import { makeTotp } from "./totp.mjs";
 
 function required(name) {
   const value = process.env[name];
@@ -21,15 +20,16 @@ function firebaseCredential() {
   }
 }
 
-const email = required("MEGA_EMAIL").trim();
-const password = required("MEGA_PASSWORD");
-const folderName = process.env.MEGA_FOLDER?.trim() || "CampusPulse Notes";
-const setupKey = process.env.MEGA_TOTP_SECRET?.trim();
-if (setupKey) makeTotp(setupKey);
+const storage = createDriveStorage({
+  clientId: required("DRIVE_CLIENT_ID"),
+  clientSecret: required("DRIVE_CLIENT_SECRET"),
+  refreshToken: required("DRIVE_REFRESH_TOKEN"),
+  folderId: required("DRIVE_FOLDER_ID"),
+});
 const origins = new Set(required("ALLOWED_ORIGINS").split(",").map((origin) => new URL(origin.trim()).origin));
 const app = initializeApp({ credential: firebaseCredential() });
 const db = getFirestore(app);
-const collection = db.collection("megaCourseNotes");
+const collection = db.collection("driveCourseNotes");
 const auth = getAuth(app);
 
 const notes = {
@@ -48,56 +48,6 @@ const notes = {
   },
   async isAdmin(uid) {
     return (await db.collection("admins").doc(uid).get()).exists;
-  },
-};
-
-let session;
-function megaSession() {
-  if (!session) {
-    const client = new Storage({
-      email,
-      password,
-      secondFactorCode: setupKey ? makeTotp(setupKey) : undefined,
-    });
-    const connected = client.ready.catch((error) => {
-      if (session === connected) session = undefined;
-      throw error;
-    });
-    client.api.on("error", () => {
-      if (session === connected) session = undefined;
-    });
-    session = connected;
-  }
-  return session;
-}
-
-async function notesFolder() {
-  const client = await megaSession();
-  const folders = client.root.children.filter((node) => node.directory && node.name === folderName);
-  if (folders.length !== 1) throw new Error("MEGA folder missing or duplicated in Cloud Drive.");
-  return folders[0];
-}
-
-async function findPdf(fileName) {
-  const folder = await notesFolder();
-  return folder.children.find((node) => !node.directory && node.name === fileName);
-}
-
-const storage = {
-  async put(fileName, pdf) {
-    const folder = await notesFolder();
-    await folder.upload({ name: fileName, size: pdf.length, forceHttps: true }, pdf).complete;
-  },
-  async download(fileName) {
-    return (await findPdf(fileName))?.download({ forceHttps: true });
-  },
-  async remove(fileName) {
-    const file = await findPdf(fileName);
-    try {
-      await file?.delete(true);
-    } catch (error) {
-      if (!error.message?.startsWith("ENOENT (-9)")) throw error;
-    }
   },
 };
 

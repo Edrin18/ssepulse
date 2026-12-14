@@ -108,16 +108,15 @@ export function createNotesServer({ auth, notes, storage, origins, maxPdfBytes =
           const pdf = await readPdf(request, maxPdfBytes);
           const isAdmin = await notes.isAdmin(uid);
           const id = randomUUID();
-          const fileName = id + ".pdf";
-          await storage.put(fileName, pdf);
-          const note = { id, fileName, courseCode, title, description, sizeBytes: pdf.length, ownerId: uid, createdAt: Date.now() };
+          const fileId = await storage.put(id + ".pdf", pdf);
+          const note = { id, fileId, courseCode, title, description, sizeBytes: pdf.length, ownerId: uid, createdAt: Date.now() };
           try {
             await notes.create(note);
           } catch (error) {
             // A failed response can occur after Firestore receives the write.
             try {
               if (await notes.get(id)) return json(response, 201, visibleNote(note, isAdmin));
-              await storage.remove(fileName);
+              await storage.remove(fileId);
             } catch {
               console.error("Could not verify or clean up a failed note upload.");
             }
@@ -144,7 +143,7 @@ export function createNotesServer({ auth, notes, storage, origins, maxPdfBytes =
         if (!note) throw new HttpError(404, "This note no longer exists.");
 
         if (download) {
-          const pdf = await storage.download(note.fileName);
+          const pdf = await storage.download(note.fileId);
           if (!pdf) throw new HttpError(404, "This PDF is no longer available.");
           response.writeHead(200, {
             "Content-Type": "application/pdf",
@@ -154,7 +153,7 @@ export function createNotesServer({ auth, notes, storage, origins, maxPdfBytes =
           return await pipeline(pdf, response);
         }
 
-        await storage.remove(note.fileName);
+        await storage.remove(note.fileId);
         await notes.remove(id);
         response.writeHead(204);
         return response.end();
