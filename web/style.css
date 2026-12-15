@@ -335,3 +335,28 @@ textarea { resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; }
 }
+
+/* MyLearning */
+.learning-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.learning-grid > .card { margin: 0; }
+.learning-fields, .learning-grade-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+}
+.learning-grid label { display: grid; gap: 5px; font-size: .9rem; }
+.learning-grid input, .learning-grid select { width: 100%; margin: 0; }
+.learning-grid .row { flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.learning-grade-row { margin-top: 10px; }
+.learning-grade-row .link { grid-column: 1 / -1; justify-self: start; }
+.learning-result { display: block; margin-top: 12px; overflow-wrap: anywhere; }
+.learning-result strong { color: var(--accent); }
+.learning-result:empty { display: none; }
+@media (min-width: 760px) {
+  .learning-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}

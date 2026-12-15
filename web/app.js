@@ -1,5 +1,6 @@
 import { esc, safeUrl, parseSheet, searchSheet, dateKey, wpmComment, timeText, WORDS } from "./util.js";
 import { firebaseConfig } from "./config.js";
+import { renderMyLearning } from "./my-learning.js";
 import { openEventTeams } from "./event-teams.js";
 import { renderCourseNotes } from "./course-notes.js?v=mega-notes-admin";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -65,13 +66,13 @@ function start() {
 
 function go(tab) {
   S.tab = tab; clearAll();
-  const activeTab = tab === "about" ? "more" : tab;
+  const activeTab = tab === "about" || tab === "learning" ? "more" : tab;
   document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === activeTab));
   const notes = () => renderCourseNotes({
     db, user: S.user, isAdmin: S.isAdmin, view, openModal, closeModal, toast,
     subscribe: (unsubscribe) => S.subs.push(unsubscribe),
   });
-  ({ campus: renderCampus, exams: renderExams, faculty: renderFaculty, notes, chat: renderChat, type: renderType, more: renderMore, about: renderAbout })[tab]();
+  ({ campus: renderCampus, exams: renderExams, faculty: renderFaculty, notes, chat: renderChat, type: renderType, more: renderMore, learning: () => renderMyLearning(view, () => go("more"), () => go("exams")), about: renderAbout })[tab]();
   window.scrollTo(0, 0);
 }
 
@@ -458,7 +459,11 @@ function clearTimers() { S.timers.forEach((t) => { clearInterval(t); clearTimeou
 // ---------------- MORE ----------------
 function renderMore() {
   view.innerHTML = `<h1>More</h1>
-    <button type="button" class="btn alt" id="openAbout">About</button>`;
+    <div class="row">
+      <button type="button" class="btn alt" id="openLearning">MyLearning</button>
+      <button type="button" class="btn alt" id="openAbout">About</button>
+    </div>`;
+  $("openLearning").onclick = () => go("learning");
   $("openAbout").onclick = () => {
     go("about");
     $("backToMore").focus();
