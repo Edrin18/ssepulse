@@ -65,12 +65,13 @@ function start() {
 
 function go(tab) {
   S.tab = tab; clearAll();
-  document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  const activeTab = tab === "about" ? "more" : tab;
+  document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === activeTab));
   const notes = () => renderCourseNotes({
     db, user: S.user, isAdmin: S.isAdmin, view, openModal, closeModal, toast,
     subscribe: (unsubscribe) => S.subs.push(unsubscribe),
   });
-  ({ campus: renderCampus, exams: renderExams, faculty: renderFaculty, notes, chat: renderChat, type: renderType, about: renderAbout })[tab]();
+  ({ campus: renderCampus, exams: renderExams, faculty: renderFaculty, notes, chat: renderChat, type: renderType, more: renderMore, about: renderAbout })[tab]();
   window.scrollTo(0, 0);
 }
 
@@ -454,13 +455,26 @@ function newRound() {
 }
 function clearTimers() { S.timers.forEach((t) => { clearInterval(t); clearTimeout(t); }); S.timers = []; }
 
-// ---------------- ABOUT ----------------
+// ---------------- MORE ----------------
+function renderMore() {
+  view.innerHTML = `<h1>More</h1>
+    <button type="button" class="btn alt" id="openAbout">About</button>`;
+  $("openAbout").onclick = () => {
+    go("about");
+    $("backToMore").focus();
+  };
+}
+
 function renderAbout() {
-  view.innerHTML = `<div class="about"><img class="me" src="assets/dev.jpg" alt="Edrin J S"><h1>Campus Pulse</h1><p class="accent">Version ${APP_VERSION} (web)</p>
+  view.innerHTML = `<button type="button" class="link" id="backToMore">← Back to More</button><div class="about"><img class="me" src="assets/dev.jpg" alt="Edrin J S"><h1>Campus Pulse</h1><p class="accent">Version ${APP_VERSION} (web)</p>
     <div class="card" style="text-align:left"><div class="muted small">Developed by</div><h3 style="color:var(--text);margin:2px 0 8px">Edrin J S</h3>
     <ul><li>Built by a student, for students.</li><li>Zero professors were consulted.</li><li>Bugs? Those are undocumented features.</li><li>Powered by caffeine and last-minute panic.</li><li>If it crashes, try turning your semester off and on again.</li></ul></div>
     <p>${link("https://www.instagram.com/edrin.js?srtk=MWg5cnVocjc3cWRjZA==", "Follow @edrin.js on Instagram")}</p>
     <p class="muted small">Tap it. The developer needs the likes more than the exam needs you.</p></div>`;
+  $("backToMore").onclick = () => {
+    go("more");
+    $("openAbout").focus();
+  };
 }
 
 start();
