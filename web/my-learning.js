@@ -13,19 +13,25 @@ export function calculateAttendance(attended, total) {
   };
 }
 
-export function calculateCgpa(courses) {
-  let totalCredits = 0;
+export function calculateCgpa(gradeCounts) {
+  let totalCourses = 0;
   let weightedPoints = 0;
-  for (const { grade, credits } of courses) {
-    const points = GRADE_POINTS.get(grade);
-    if (points === undefined || !Number.isFinite(credits) || credits <= 0 || credits > 1000) return null;
-    totalCredits += credits;
-    weightedPoints += points * credits;
+  for (const [grade, points] of GRADE_POINTS) {
+    const count = gradeCounts[grade] ?? 0;
+    if (!Number.isSafeInteger(count) || count < 0) return null;
+    totalCourses += count;
+    weightedPoints += count * points;
   }
-  return totalCredits ? { value: weightedPoints / totalCredits, totalCredits } : null;
+  return totalCourses && Number.isSafeInteger(weightedPoints)
+    ? { value: weightedPoints / totalCourses, totalCourses } : null;
 }
 
 export function renderMyLearning(view, back, openExams) {
+  const gradeFields = Array.from(GRADE_POINTS, ([grade, points]) => `
+    <label>No. of ${grade} grades (${points} points)
+      <input class="input" name="${grade}" type="number" inputmode="numeric"
+        min="0" step="1" placeholder="0">
+    </label>`).join("");
   view.innerHTML = `
     <button type="button" class="link" data-learning-back>← Back to More</button>
     <h1 tabindex="-1">MyLearning</h1>
@@ -38,7 +44,7 @@ export function renderMyLearning(view, back, openExams) {
             <label>Sessions attended
               <input class="input" name="attended" type="number" inputmode="numeric" min="0" max="${MAX_SESSIONS}" required>
             </label>
-            <label>Sessions held
+            <label>No. of total classes
               <input class="input" name="total" type="number" inputmode="numeric" min="1" max="${MAX_SESSIONS}" required>
             </label>
           </div>
@@ -48,11 +54,10 @@ export function renderMyLearning(view, back, openExams) {
       </section>
       <section class="card" aria-labelledby="learning-cgpa-title">
         <h2 id="learning-cgpa-title">CGPA calculator</h2>
-        <p class="muted">Use the credits for each course. S = 10, A+ = 9, A = 8, B+ = 7, B = 6.</p>
+        <p class="muted">Enter how many courses received each grade. This estimate counts each course equally.</p>
         <form data-cgpa>
-          <div data-grades></div>
+          <div class="learning-fields">${gradeFields}</div>
           <div class="row">
-            <button type="button" class="btn alt" data-add-course>Add course</button>
             <button type="submit" class="btn">Calculate CGPA</button>
           </div>
           <output class="learning-result" aria-live="polite"></output>
@@ -74,7 +79,7 @@ export function renderMyLearning(view, back, openExams) {
     const { attended, total } = attendanceForm.elements;
     const result = calculateAttendance(attended.valueAsNumber, total.valueAsNumber);
     if (!result) {
-      attendanceResult.textContent = "Sessions attended must be between zero and the number of sessions held.";
+      attendanceResult.textContent = "Sessions attended must be between zero and the total number of classes.";
       return;
     }
     const { percent, canMiss, mustAttend } = result;
@@ -87,51 +92,20 @@ export function renderMyLearning(view, back, openExams) {
   };
 
   const cgpaForm = view.querySelector("[data-cgpa]");
-  const grades = cgpaForm.querySelector("[data-grades]");
   const cgpaResult = cgpaForm.querySelector("output");
-  const addCourse = cgpaForm.querySelector("[data-add-course]");
-  function updateRemoveButtons() {
-    for (const button of grades.querySelectorAll("[data-remove-course]")) {
-      button.hidden = grades.childElementCount === 1;
-    }
-  }
-  function addGradeRow(focus = false) {
-    const row = document.createElement("div");
-    row.className = "learning-grade-row";
-    const gradeOptions = Array.from(GRADE_POINTS.keys(), (grade) => `<option>${grade}</option>`).join("");
-    row.innerHTML = `
-      <label>Grade <select name="grade" required>
-        <option value="" selected disabled>Select grade</option>${gradeOptions}
-      </select></label>
-      <label>Credits <input class="input" name="credits" type="number" inputmode="decimal"
-        min="0.01" max="1000" step="any" required></label>
-      <button type="button" class="link" data-remove-course>Remove course</button>`;
-    row.querySelector("[data-remove-course]").onclick = () => {
-      row.remove();
-      cgpaResult.textContent = "";
-      updateRemoveButtons();
-      addCourse.focus();
-    };
-    grades.append(row);
-    cgpaResult.textContent = "";
-    updateRemoveButtons();
-    if (focus) row.querySelector("select").focus();
-  }
-  addGradeRow();
-  addCourse.onclick = () => addGradeRow(true);
   cgpaForm.oninput = () => { cgpaResult.textContent = ""; };
   cgpaForm.onsubmit = (event) => {
     event.preventDefault();
-    const courses = Array.from(grades.children, (row) => ({
-      grade: row.querySelector("select").value,
-      credits: row.querySelector("input").valueAsNumber,
+    const counts = Object.fromEntries(Array.from(GRADE_POINTS.keys(), (grade) => {
+      const field = cgpaForm.elements.namedItem(grade);
+      return [grade, field.value === "" ? 0 : field.valueAsNumber];
     }));
-    const result = calculateCgpa(courses);
+    const result = calculateCgpa(counts);
     if (!result) {
-      cgpaResult.textContent = "Select a grade and enter valid credits for each course.";
+      cgpaResult.textContent = "Enter the number of courses for at least one grade.";
       return;
     }
     cgpaResult.innerHTML = `<strong>${result.value.toFixed(2)} / 10</strong><br>
-      Based on ${Number(result.totalCredits.toFixed(6))} credits.`;
+      Based on ${result.totalCourses} ${result.totalCourses === 1 ? "course" : "courses"}.`;
   };
 }

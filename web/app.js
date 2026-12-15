@@ -1,6 +1,6 @@
 import { esc, safeUrl, parseSheet, searchSheet, dateKey, wpmComment, timeText, WORDS } from "./util.js";
 import { firebaseConfig } from "./config.js";
-import { renderMyLearning } from "./my-learning.js";
+import { renderMyLearning } from "./my-learning.js?v=grade-counts";
 import { openEventTeams } from "./event-teams.js";
 import { renderCourseNotes } from "./course-notes.js?v=mega-notes-admin";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
