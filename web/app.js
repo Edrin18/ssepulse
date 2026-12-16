@@ -5,7 +5,7 @@ import { openEventTeams } from "./event-teams.js";
 import { renderCourseNotes } from "./course-notes.js?v=mega-notes-admin";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, setDoc, getDoc, getDocs, deleteDoc, updateDoc, query, where, orderBy, limit, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, addDoc, setDoc, getDoc, getDocs, deleteDoc, updateDoc, query, where, orderBy, limit, onSnapshot, writeBatch, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const APP_VERSION = "1.9.1";
 const DAY = 24 * 60 * 60 * 1000;
@@ -400,61 +400,166 @@ function feedbackPane() {
 
 // ---------------- TYPING GAME ----------------
 const GAME_SECONDS = 30;
+const GAME_WORD_COUNT = 200;
+const MAX_LEADERBOARD_WPM = 250;
+
+function typingWords(value) {
+  return value.trimStart().split(/\s+/u);
+}
+
+function typingScore(words, entries) {
+  let correctChars = 0;
+  let typedChars = 0;
+  let matchingChars = 0;
+  for (let index = 0; index < Math.min(words.length, entries.length); index++) {
+    const expected = words[index];
+    const typed = entries[index];
+    const committed = index < entries.length - 1;
+    let matches = 0;
+    for (let char = 0; char < typed.length; char++) {
+      if (typed[char] === expected[char]) matches++;
+    }
+    typedChars += typed.length + Number(committed);
+    matchingChars += matches + Number(committed && typed.length === expected.length);
+    if (committed ? typed === expected : expected.startsWith(typed)) {
+      correctChars += typed.length + Number(committed);
+    }
+  }
+  const toWpm = (chars) => Math.round(chars * 60 / (5 * GAME_SECONDS));
+  return {
+    wpm: toWpm(correctChars),
+    raw: toWpm(typedChars),
+    acc: typedChars ? Math.round(matchingChars * 100 / typedChars) : 0,
+  };
+}
+
 function renderType() {
-  view.innerHTML = `<h1>Speed typer</h1><p class="sub">Your keyboard called. It wants a raise. Unlimited retries, best score of the day counts.</p><div id="game"></div>
+  view.innerHTML = `<h1>Speed typer</h1><p class="sub">Unlimited retries. Your best score of the day counts.</p><div id="game"></div>
     <h3>🏆 Yesterday's champions</h3><div id="yday"></div><h3>⚡ Today's leaderboard</h3><div id="today"></div>`;
-  const rows = (arr, el, empty) => ($(el).innerHTML = arr.length ? arr.map((s, i) => `<div class="card lb"><span style="width:30px">${["🥇", "🥈", "🥉"][i] || i + 1 + "."}</span><span class="nm">${esc(s.name)}</span><b>${s.wpm} wpm • ${s.acc}%</b></div>`).join("") : `<p class="muted">${empty}</p>`);
-  const toScore = (d) => { const x = d.data(); return { name: x.name || "Student", wpm: Number(x.wpm) || 0, acc: Number(x.acc) || 0 }; };
-  rows([], "today", "Nobody has typed yet today. The throne is empty 🪑");
+  const rows = (arr, el, empty) => {
+    if (!el.isConnected) return;
+    el.innerHTML = arr.length ? arr.map((s, i) =>
+      `<div class="card lb"><span style="width:30px">${["🥇", "🥈", "🥉"][i] || i + 1 + "."}</span><span class="nm">${esc(s.name)}</span><b>${s.wpm} wpm • ${s.acc}%</b></div>`
+    ).join("") : `<p class="muted">${empty}</p>`;
+  };
+  const toScore = (d) => {
+    const x = d.data();
+    return { name: x.name || "Student", wpm: Number(x.wpm) || 0, acc: Number(x.acc) || 0 };
+  };
+  const today = $("today"), yesterday = $("yday");
+  const noScores = "Nobody has typed yet today.";
+  const noChampions = "No champions yet.";
+  rows([], today, noScores);
   S.subs.push(onSnapshot(query(collection(db, "typing", dateKey(), "scores"), orderBy("wpm", "desc"), limit(10)),
-    (snap) => rows(snap.docs.map(toScore), "today", "Nobody has typed yet today. The throne is empty 🪑"), (e) => toast("Leaderboard: " + e.message)));
+    (snap) => rows(snap.docs.map(toScore), today, noScores),
+    (error) => { if (today.isConnected) toast("Leaderboard: " + error.message); }));
   getDocs(query(collection(db, "typing", dateKey(-1), "scores"), orderBy("wpm", "desc"), limit(5)))
-    .then((snap) => rows(snap.docs.map(toScore), "yday", "No champions yet. Be the first one tomorrow! 👑")).catch(() => rows([], "yday", "No champions yet. Be the first one tomorrow! 👑"));
+    .then((snap) => rows(snap.docs.map(toScore), yesterday, noChampions))
+    .catch(() => rows([], yesterday, noChampions));
   newRound();
 }
+
 function newRound() {
-  clearTimers();
-  const words = Array.from({ length: 200 }, () => pick(WORDS));
-  let idx = 0, typed = "", startMs = 0, finished = false; const done = [];
-  $("game").innerHTML = `<div class="card"><div class="row"><span class="muted small">time ${GAME_SECONDS} • english</span><span class="timer" id="tm">${GAME_SECONDS}</span></div>
-    <div class="words" id="wd"></div><input id="ti" class="hidden-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-    <p class="muted small" id="hint">Click here, then start typing. Space moves to the next word ⌨️</p><button class="link" id="nw">↻ New words</button></div>`;
+  const game = $("game");
+  const player = S.user;
+  const name = myName();
+  const words = Array.from({ length: GAME_WORD_COUNT }, () => pick(WORDS));
+  let entries = [""];
+  let timer, deadline, scoreDay;
+  let composing = false, finished = false;
+  game.innerHTML = `<div class="card"><div class="row"><span class="muted small">30-second test</span><span class="timer" id="tm">${GAME_SECONDS}</span></div>
+    <div class="words" id="wd"></div>
+    <label class="small" for="ti">Type the words above</label>
+    <input id="ti" class="input" type="text" maxlength="4000" autocomplete="off" autocapitalize="off"
+      autocorrect="off" spellcheck="false" aria-describedby="hint">
+    <p class="muted small" id="hint">Use a space between words. You can use Backspace to make corrections.</p>
+    <button type="button" class="link" id="nw">↻ New words</button></div>`;
+  const input = $("ti"), prompt = $("wd"), clock = $("tm");
+  const stopTimer = () => {
+    if (timer === undefined) return;
+    clearInterval(timer);
+    S.timers = S.timers.filter((id) => id !== timer);
+    timer = undefined;
+  };
   const draw = () => {
-    const from = Math.floor(idx / 12) * 12, to = Math.min(from + 36, words.length); let h = "";
-    for (let i = from; i < to; i++) {
-      const w = words[i];
-      if (i < idx) { const t = done[i]; for (let k = 0; k < w.length; k++) h += `<span class="${k < t.length && t[k] === w[k] ? "ok" : "bad"}">${esc(w[k])}</span>`; if (t.length > w.length) h += `<span class="bad">${esc(t.slice(w.length))}</span>`; }
-      else if (i === idx) { for (let k = 0; k < w.length; k++) h += `<span class="${k < typed.length ? (typed[k] === w[k] ? "ok" : "bad") : "pend"}${k === typed.length ? " cur" : ""}">${esc(w[k])}</span>`; if (typed.length > w.length) h += `<span class="bad">${esc(typed.slice(w.length))}</span>`; }
-      else h += `<span class="pend">${esc(w)}</span>`;
-      h += " ";
-    }
-    $("wd").innerHTML = h;
+    const active = entries.length - 1;
+    const from = Math.max(0, active - 6);
+    const to = Math.min(from + 24, words.length);
+    prompt.innerHTML = words.slice(from, to).map((word, position) => {
+      const index = from + position;
+      if (index > active) return `<span class="pend">${esc(word)}</span>`;
+      const typed = entries[index];
+      const letters = [...word].map((letter, char) => {
+        const state = char < typed.length ? (typed[char] === letter ? "ok" : "bad") : (index === active ? "pend" : "bad");
+        const cursor = index === active && char === typed.length ? " cur" : "";
+        return `<span class="${state}${cursor}">${esc(letter)}</span>`;
+      }).join("");
+      const extra = typed.slice(word.length);
+      const cursor = index === active && typed.length >= word.length ? " cur" : "";
+      return `<span style="display:inline-block">${letters}${extra ? `<span class="bad">${esc(extra)}</span>` : ""}${cursor ? '<span class="cur">&nbsp;</span>' : ""}</span>`;
+    }).join(" ");
   };
   const finish = async () => {
-    if (finished) return; finished = true; clearTimers();
-    let correctChars = 0, typedChars = 0, correctTyped = 0;
-    done.forEach((t, i) => { const w = words[i]; typedChars += t.length + 1; correctTyped += 1; for (let k = 0; k < t.length; k++) if (k < w.length && t[k] === w[k]) correctTyped++; if (t === w) correctChars += w.length + 1; });
-    typedChars += typed.length; if (idx < words.length) for (let k = 0; k < typed.length; k++) if (k < words[idx].length && typed[k] === words[idx][k]) correctTyped++;
-    const wpm = Math.round(correctChars / 5 * 60 / GAME_SECONDS), raw = Math.round(typedChars / 5 * 60 / GAME_SECONDS), acc = typedChars ? Math.round(correctTyped * 100 / typedChars) : 0;
-    $("game").innerHTML = `<div class="card" style="text-align:center"><div class="muted">wpm</div><div class="bigwpm">${wpm}</div><div>accuracy ${acc}% • raw ${raw}</div><p class="accent">${esc(wpmComment(wpm))}</p><p class="muted small" id="sv"></p><button class="btn" id="again">Try again</button></div>`;
+    if (finished || !input.isConnected) return;
+    finished = true;
+    stopTimer();
+    const { wpm, raw, acc } = typingScore(words, entries);
+    game.innerHTML = `<div class="card" style="text-align:center"><div class="muted">wpm</div><div class="bigwpm">${wpm}</div><div>accuracy ${acc}% • raw ${raw}</div><p class="accent">${esc(wpmComment(wpm))}</p><p class="muted small" id="sv" role="status"></p><button type="button" class="btn" id="again">Try again</button></div>`;
     $("again").onclick = newRound;
+    const status = $("sv");
+    if (wpm > MAX_LEADERBOARD_WPM) {
+      status.textContent = "Leaderboard scores are limited to 250 wpm.";
+      return;
+    }
     try {
-      const ref = doc(db, "typing", dateKey(), "scores", S.user.uid); const old = (await getDoc(ref)).data()?.wpm ?? -1;
-      if (wpm > 0 && wpm > old) { await setDoc(ref, { uid: S.user.uid, name: myName(), wpm, acc, createdAt: Date.now() }); if ($("sv")) $("sv").textContent = "New personal best today! 🎉"; }
-      else if ($("sv")) $("sv").textContent = old >= 0 ? `Your best today: ${old} wpm` : "";
-    } catch (e) { if ($("sv")) $("sv").textContent = "Could not save score: " + e.message; }
+      const ref = doc(db, "typing", scoreDay, "scores", player.uid);
+      const saved = await runTransaction(db, async (transaction) => {
+        const previous = (await transaction.get(ref)).data()?.wpm ?? 0;
+        if (wpm <= previous) return { previous, improved: false };
+        transaction.set(ref, { uid: player.uid, name, wpm, acc, createdAt: Date.now() });
+        return { previous, improved: true };
+      });
+      if (status.isConnected) {
+        status.textContent = saved.improved ? "New personal best today! 🎉" :
+          saved.previous ? `Your best today: ${saved.previous} wpm` : "";
+      }
+    } catch (error) {
+      if (status.isConnected) status.textContent = "Could not save score: " + error.message;
+    }
   };
-  const ti = $("ti");
-  ti.oninput = () => {
-    if (finished) return; const v = ti.value;
-    if (!startMs) { startMs = Date.now(); $("hint").textContent = "Go go go! 🚀"; S.timers.push(setInterval(() => { const left = GAME_SECONDS - Math.floor((Date.now() - startMs) / 1000); if ($("tm")) $("tm").textContent = Math.max(left, 0); if (left <= 0) finish(); }, 200)); }
-    if (v.endsWith(" ")) { const w = v.trim(); if (w) { done.push(w); idx++; if (idx >= words.length) return finish(); } typed = ""; ti.value = ""; } else typed = v;
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+    clock.textContent = left;
+    if (left === 0) void finish();
+  };
+  const readInput = () => {
+    if (finished || composing) return;
+    if (deadline !== undefined && performance.now() >= deadline) {
+      void finish();
+      return;
+    }
+    entries = typingWords(input.value);
+    if (deadline === undefined && entries[0]) {
+      scoreDay = dateKey();
+      deadline = performance.now() + GAME_SECONDS * 1000;
+      timer = setInterval(tick, 200);
+      S.timers.push(timer);
+    }
+    if (entries.length > words.length) {
+      void finish();
+      return;
+    }
     draw();
   };
-  $("game").querySelector(".words").onclick = () => ti.focus(); $("hint").onclick = () => ti.focus(); $("nw").onclick = newRound;
-  draw(); ti.focus();
+  input.oninput = (event) => { if (!event.isComposing) readInput(); };
+  input.oncompositionstart = () => { composing = true; };
+  input.oncompositionend = () => { composing = false; readInput(); };
+  input.onpaste = input.ondrop = (event) => event.preventDefault();
+  prompt.onclick = () => input.focus();
+  $("nw").onclick = () => { stopTimer(); newRound(); };
+  draw();
+  input.focus({ preventScroll: true });
 }
-function clearTimers() { S.timers.forEach((t) => { clearInterval(t); clearTimeout(t); }); S.timers = []; }
 
 // ---------------- MORE ----------------
 function renderMore() {
